@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ character.name }} - Лист персонажа</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e4e4e4;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #f39c12;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        h2 {
+            color: #f39c12;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn {
+            background: #f39c12;
+            color: #1a1a2e;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 0.5rem;
+        }
+        .btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+        .btn-success {
+            background: #27ae60;
+        }
+        .btn-success:hover {
+            background: #229954;
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid rgba(243, 156, 18, 0.3);
+        }
+        .stat-box h3 {
+            color: #f39c12;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .stat-modifier {
+            font-size: 1.2rem;
+            color: #3498db;
+            margin-top: 0.5rem;
+        }
+        .stat-input {
+            width: 60px;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e4e4e4;
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #f39c12;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #f39c12;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .skill-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .skill-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+        .item-list, .spell-list, .attack-list, .feature-list {
+            list-style: none;
+        }
+        .item-card, .spell-card, .attack-card, .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3498db;
+        }
+        .feature-card {
+            border-left-color: #9b59b6;
+        }
+        .attack-card {
+            border-left-color: #e74c3c;
+        }
+        .spell-card {
+            border-left-color: #2ecc71;
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .tab {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #e4e4e4;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #f39c12;
+            color: #1a1a2e;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .dice-result {
+            background: rgba(243, 156, 18, 0.2);
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        .dice-total {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+        .dice-details {
+            color: #bdc3c7;
+            margin-top: 0.5rem;
+        }
+        .rest-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #16213e;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close-modal {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #f39c12;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📜 {{ character.name }}</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('info')">Основная информация</button>
+            <button class="tab" onclick="showTab('stats')">Характеристики</button>
+            <button class="tab" onclick="showTab('skills')">Навыки</button>
+            <button class="tab" onclick="showTab('attacks')">Атаки</button>
+            <button class="tab" onclick="showTab('spells')">Заклинания</button>
+            <button class="tab" onclick="showTab('inventory')">Инвентарь</button>
+            <button class="tab" onclick="showTab('features')">Особенности</button>
+        </div>
+
+        <!-- Info Tab -->
+        <div id="info" class="tab-content active card">
+            <h2>Основная информация</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" id="charName" value="{{ character.name }}" onchange="updateCharacter()">
+                </div>
+                <div class="form-group">
+                    <label>Раса</label>
+                    <input type="text" id="charRace" value="{{ character.race }}" onchange="updateCharacter()">
+                </div>
+                <div class="form-group">
+                    <label>Класс</label>
+                    <input type="text" id="charClass" value="{{ character.class_name }}" onchange="updateCharacter()">
+                </div>
+                <div class="form-group">
+                    <label>Уровень</label>
+                    <input type="number" id="charLevel" value="{{ character.level }}" min="1" max="20" onchange="updateCharacter()">
+                </div>
+                <div class="form-group">
+                    <label>Бонус мастерства</label>
+                    <input type="number" id="charProficiency" value="{{ character.proficiency_bonus }}" onchange="updateCharacter()">
+                </div>
+            </div>
+            
+            <div class="rest-buttons">
+                <button onclick="takeRest('short')" class="btn btn-success">Короткий отдых</button>
+                <button onclick="takeRest('long')" class="btn btn-success">Долгий отдых</button>
+            </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="stats" class="tab-content card">
+            <h2>Характеристики</h2>
+            <div class="stats-grid">
+                {% for stat_name, stat_value in character.stats.items() %}
+                <div class="stat-box">
+                    <h3>{{ stat_name }}</h3>
+                    <input type="number" class="stat-input" id="stat_{{ stat_name }}" value="{{ stat_value }}" onchange="updateStats()">
+                    <div class="stat-modifier" id="mod_{{ stat_name }}">
+                        {% set mod = (stat_value - 10) // 2 %}
+                        {% if mod >= 0 %}+{{ mod }}{% else %}{{ mod }}{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Skills Tab -->
+        <div id="skills" class="tab-content card">
+            <h2>Навыки</h2>
+            <div id="skillsList">
+                {% for skill in character.skills %}
+                <div class="skill-item">
+                    <span>{{ skill.name }} ({{ skill.ability }})</span>
+                    <div>
+                        <input type="checkbox" {% if skill.proficient %}checked{% endif %} onchange="toggleSkill('{{ skill.name }}', 'proficient')">
+                        <button class="btn btn-small" onclick="rollSkill('{{ skill.name }}')">Бросок</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn" onclick="addSkill()">Добавить навык</button>
+        </div>
+
+        <!-- Attacks Tab -->
+        <div id="attacks" class="tab-content card">
+            <h2>Атаки и Оружие</h2>
+            <div id="attacksList">
+                {% for attack in character.attacks %}
+                <div class="attack-card">
+                    <h3>{{ attack.name }}</h3>
+                    <p>Бонус атаки: {{ attack.attack_bonus }}</p>
+                    <p>Урон: {{ attack.damage_types | map(attribute='dice') | join(', ') }}</p>
+                    <button class="btn btn-small" onclick="rollAttack('{{ attack.name }}')">Бросить атаку</button>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn" onclick="addAttack()">Добавить атаку</button>
+        </div>
+
+        <!-- Spells Tab -->
+        <div id="spells" class="tab-content card">
+            <h2>Заклинания</h2>
+            <div id="spellsList">
+                {% for spell in character.spells %}
+                <div class="spell-card">
+                    <h3>{{ spell.name }} (Уровень {{ spell.level }})</h3>
+                    <p>DC: {{ spell.dc }}</p>
+                    <p>Ячейки: {{ spell.slots_used }}/{{ spell.slots_total }}</p>
+                    <button class="btn btn-small" onclick="castSpell('{{ spell.name }}')">Использовать</button>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn" onclick="addSpell()">Добавить заклинание</button>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content card">
+            <h2>Инвентарь</h2>
+            <div id="inventoryList">
+                {% for item in character.inventory %}
+                <div class="item-card">
+                    <h3>{{ item.name }}</h3>
+                    <p>Количество: {{ item.quantity }} | Вес: {{ item.weight }} фунтов</p>
+                    <p>{% if item.attuned %}✨ Настроено{% else %}Не настроено{% endif %}</p>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn" onclick="addItem()">Добавить предмет</button>
+        </div>
+
+        <!-- Features Tab -->
+        <div id="features" class="tab-content card">
+            <h2>Особенности и Черты</h2>
+            <div id="featuresList">
+                {% for feature in character.features %}
+                <div class="feature-card">
+                    <h3>{{ feature.name }}</h3>
+                    <p>{{ feature.description }}</p>
+                    <p>Использований: {{ feature.uses_current }}/{{ feature.uses_max }}</p>
+                    <button class="btn btn-small" onclick="useFeature('{{ feature.name }}')">Использовать</button>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn" onclick="addFeature()">Добавить особенность</button>
+        </div>
+    </div>
+
+    <!-- Dice Roll Modal -->
+    <div id="diceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="rollTitle">Бросок кубов</h2>
+            <div id="rollResult"></div>
+            <button class="btn" onclick="broadcastRoll()">Отправить в комнату</button>
+        </div>
+    </div>
+
+    <script>
+        const charId = "{{ char_id }}";
+        let currentRoll = null;
+        let socket = null;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function calculateModifier(score) {
+            return Math.floor((score - 10) / 2);
+        }
+
+        function formatModifier(mod) {
+            return mod >= 0 ? '+' + mod : mod.toString();
+        }
+
+        async function updateCharacter() {
+            const data = {
+                name: document.getElementById('charName').value,
+                race: document.getElementById('charRace').value,
+                class_name: document.getElementById('charClass').value,
+                level: parseInt(document.getElementById('charLevel').value),
+                proficiency_bonus: parseInt(document.getElementById('charProficiency').value)
+            };
+
+            await fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+        }
+
+        async function updateStats() {
+            const stats = {};
+            ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'].forEach(stat => {
+                const value = parseInt(document.getElementById(`stat_${stat}`).value);
+                stats[stat] = value;
+                const mod = calculateModifier(value);
+                document.getElementById(`mod_${stat}`).textContent = formatModifier(mod);
+            });
+
+            await fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ stats })
+            });
+        }
+
+        function rollDice(diceStr) {
+            const match = diceStr.match(/(\d+)d(\d+)([+-]\d+)?/);
+            if (!match) return { rolls: [], total: 0 };
+
+            const numDice = parseInt(match[1]);
+            const sides = parseInt(match[2]);
+            const bonus = match[3] ? parseInt(match[3]) : 0;
+
+            const rolls = Array.from({ length: numDice }, () => Math.floor(Math.random() * sides) + 1);
+            const total = rolls.reduce((a, b) => a + b, 0) + bonus;
+
+            return { rolls, total, bonus };
+        }
+
+        function getStatMod(statName) {
+            const value = parseInt(document.getElementById(`stat_${statName}`).value);
+            return calculateModifier(value);
+        }
+
+        function rollSkill(skillName) {
+            const skill = {{ character.skills | tojson }}.find(s => s.name === skillName);
+            if (!skill) return;
+
+            const statMod = getStatMod(skill.ability.toLowerCase());
+            const profBonus = {{ character.proficiency_bonus }};
+            const isProficient = skill.proficient;
+            const totalBonus = statMod + (isProficient ? profBonus : 0) + (skill.bonus || 0);
+
+            const result = rollDice(`1d20${totalBonus >= 0 ? '+' : ''}${totalBonus}`);
+            
+            showDiceResult(`Навык: ${skillName}`, `1d20${totalBonus >= 0 ? '+' : ''}${totalBonus}`, result, {
+                ability: skill.ability,
+                proficient: isProficient,
+                statMod: statMod,
+                profBonus: isProficient ? profBonus : 0
+            });
+        }
+
+        function rollAttack(attackName) {
+            const attack = {{ character.attacks | tojson }}.find(a => a.name === attackName);
+            if (!attack) return;
+
+            const result = rollDice(`1d20${attack.attack_bonus >= 0 ? '+' : ''}${attack.attack_bonus}`);
+            
+            showDiceResult(`Атака: ${attackName}`, `1d20${attack.attack_bonus >= 0 ? '+' : ''}${attack.attack_bonus}`, result, {
+                damageTypes: attack.damage_types
+            });
+        }
+
+        function castSpell(spellName) {
+            const spell = {{ character.spells | tojson }}.find(s => s.name === spellName);
+            if (!spell) return;
+
+            const result = rollDice('1d20');
+            showDiceResult(`Заклинание: ${spellName}`, '1d20', result, {
+                level: spell.level,
+                dc: spell.dc
+            });
+        }
+
+        function showDiceResult(title, dice, result, details) {
+            currentRoll = { title, dice, result, details };
+            
+            document.getElementById('rollTitle').textContent = title;
+            document.getElementById('rollResult').innerHTML = `
+                <div class="dice-result">
+                    <div class="dice-total">${result.total}</div>
+                    <div class="dice-details">
+                        Бросок: ${dice}<br>
+                        Отдельные результаты: ${result.rolls.join(', ')}${result.bonus ? ` (бонус: ${result.bonus})` : ''}
+                    </div>
+                </div>
+            `;
+            document.getElementById('diceModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('diceModal').style.display = 'none';
+        }
+
+        async function broadcastRoll() {
+            if (!currentRoll || !socket) {
+                alert('Нет активного соединения с комнатой');
+                return;
+            }
+
+            const message = {
+                type: 'dice_roll',
+                character: '{{ character.name }}',
+                roll: currentRoll
+            };
+
+            socket.send(JSON.stringify(message));
+            alert('Бросок отправлен в комнату!');
+            closeModal();
+        }
+
+        async function takeRest(restType) {
+            const formData = new FormData();
+            formData.append('rest_type', restType);
+
+            const response = await fetch(`/characters/${charId}/rest`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+            alert(`${restType === 'short' ? 'Короткий' : 'Долгий'} отдых завершён!`);
+            location.reload();
+        }
+
+        function addSkill() {
+            const name = prompt('Название навыка:');
+            if (!name) return;
+            const ability = prompt('Характеристика (strength, dexterity, etc.):');
+            if (!ability) return;
+
+            fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    skills: [...{{ character.skills | tojson }}, { name, ability, proficient: false, bonus: 0 }]
+                })
+            }).then(() => location.reload());
+        }
+
+        function addAttack() {
+            const name = prompt('Название атаки:');
+            if (!name) return;
+            const attackBonus = parseInt(prompt('Бонус атаки:') || '0');
+
+            fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    attacks: [...{{ character.attacks | tojson }}, { 
+                        name, 
+                        attack_bonus: attackBonus, 
+                        damage_types: [], 
+                        effects: '' 
+                    }]
+                })
+            }).then(() => location.reload());
+        }
+
+        function addSpell() {
+            const name = prompt('Название заклинания:');
+            if (!name) return;
+            const level = parseInt(prompt('Уровень заклинания:') || '0');
+            const dc = parseInt(prompt('DC спасброска:') || '0');
+            const slots = parseInt(prompt('Всего ячеек:') || '0');
+
+            fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    spells: [...{{ character.spells | tojson }}, { 
+                        name, 
+                        level, 
+                        dc, 
+                        slots_used: 0, 
+                        slots_total: slots 
+                    }]
+                })
+            }).then(() => location.reload());
+        }
+
+        function addItem() {
+            const name = prompt('Название предмета:');
+            if (!name) return;
+            const quantity = parseInt(prompt('Количество:') || '1');
+            const weight = parseFloat(prompt('Вес (фунты):') || '0');
+
+            fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    inventory: [...{{ character.inventory | tojson }}, { 
+                        name, 
+                        quantity, 
+                        weight, 
+                        attuned: false, 
+                        modifiers: {} 
+                    }]
+                })
+            }).then(() => location.reload());
+        }
+
+        function addFeature() {
+            const name = prompt('Название особенности:');
+            if (!name) return;
+            const description = prompt('Описание:');
+            const usesMax = parseInt(prompt('Максимум использований (0 если без ограничений):') || '0');
+            const rechargeType = prompt('Тип восстановления (none/short_rest/long_rest):') || 'none';
+
+            fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    features: [...{{ character.features | tojson }}, { 
+                        name, 
+                        description, 
+                        uses_max: usesMax, 
+                        uses_current: usesMax,
+                        recharge_type: rechargeType 
+                    }]
+                })
+            }).then(() => location.reload());
+        }
+
+        function useFeature(featureName) {
+            const features = {{ character.features | tojson }};
+            const feature = features.find(f => f.name === featureName);
+            if (!feature || feature.uses_current <= 0) {
+                alert('Нет доступных использований!');
+                return;
+            }
+
+            feature.uses_current--;
+            fetch(`/characters/${charId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ features })
+            }).then(() => location.reload());
+        }
+
+        // Connect to WebSocket if room ID is provided
+        function connectToRoom(roomId) {
+            socket = new WebSocket(`ws://${window.location.host}/ws/${roomId}`);
+            
+            socket.onopen = () => {
+                console.log('Connected to room');
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'dice_roll') {
+                    console.log('Dice roll received:', data);
+                    // You can display incoming dice rolls here
+                }
+            };
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('diceModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

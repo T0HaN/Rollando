@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игровая комната - {{ room_id }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e4e4e4;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #f39c12;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn {
+            background: #f39c12;
+            color: #1a1a2e;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 0.5rem;
+        }
+        .btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        .messages {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .message {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3498db;
+        }
+        .message.dice_roll {
+            border-left-color: #f39c12;
+            background: rgba(243, 156, 18, 0.1);
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+        .dice-result {
+            background: rgba(243, 156, 18, 0.2);
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        .dice-total {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+        .dice-details {
+            color: #bdc3c7;
+            margin-top: 0.5rem;
+        }
+        .connection-status {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        .connected {
+            background: rgba(39, 174, 96, 0.3);
+            color: #2ecc71;
+        }
+        .disconnected {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+        .room-info {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+        .share-link {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Игровая комната</h1>
+        
+        <div class="room-info">
+            <p><strong>ID комнаты:</strong> {{ room_id }}</p>
+            <div class="share-link">
+                Отправьте ссылку другим игрокам:<br>
+                <code id="roomUrl">{{ request.url }}</code>
+            </div>
+        </div>
+
+        <div id="connectionStatus" class="connection-status disconnected">
+            Подключение...
+        </div>
+
+        <div class="card">
+            <h2>Чат и броски кубов</h2>
+            <div id="messages" class="messages">
+                <p style="text-align: center; color: #7f8c8d;">Ожидание сообщений...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const roomId = "{{ room_id }}";
+        let socket = null;
+        const messagesDiv = document.getElementById('messages');
+        const statusDiv = document.getElementById('connectionStatus');
+
+        function updateStatus(connected) {
+            if (connected) {
+                statusDiv.textContent = '✓ Подключено к комнате';
+                statusDiv.className = 'connection-status connected';
+            } else {
+                statusDiv.textContent = '✗ Отключено';
+                statusDiv.className = 'connection-status disconnected';
+            }
+        }
+
+        function addMessage(data) {
+            // Clear initial message if it exists
+            if (messagesDiv.querySelector('p[style*="text-align: center"]')) {
+                messagesDiv.innerHTML = '';
+            }
+
+            const messageDiv = document.createElement('div');
+            
+            if (data.type === 'dice_roll') {
+                const roll = data.roll;
+                messageDiv.className = 'message dice_roll';
+                messageDiv.innerHTML = `
+                    <div class="message-header">
+                        <span>🎲 ${data.character}</span>
+                        <span>${new Date().toLocaleTimeString()}</span>
+                    </div>
+                    <h3>${roll.title}</h3>
+                    <div class="dice-result">
+                        <div class="dice-total">${roll.result.total}</div>
+                        <div class="dice-details">
+                            Бросок: ${roll.dice}<br>
+                            Отдельные результаты: ${roll.result.rolls.join(', ')}${roll.result.bonus ? ` (бонус: ${roll.result.bonus})` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.className = 'message';
+                messageDiv.innerHTML = `
+                    <div class="message-header">
+                        <span>${data.character || 'Неизвестный'}</span>
+                        <span>${new Date().toLocaleTimeString()}</span>
+                    </div>
+                    <p>${data.text || JSON.stringify(data)}</p>
+                `;
+            }
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function connect() {
+            socket = new WebSocket(`ws://${window.location.host}/ws/${roomId}`);
+
+            socket.onopen = () => {
+                console.log('Connected to room');
+                updateStatus(true);
+            };
+
+            socket.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    addMessage(data);
+                } catch (e) {
+                    console.error('Error parsing message:', e);
+                }
+            };
+
+            socket.onclose = () => {
+                console.log('Disconnected from room');
+                updateStatus(false);
+                // Try to reconnect after 3 seconds
+                setTimeout(connect, 3000);
+            };
+
+            socket.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateStatus(false);
+            };
+        }
+
+        // Connect on page load
+        connect();
+
+        // Handle page visibility changes to manage connection
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('Page hidden');
+            } else {
+                console.log('Page visible');
+                if (!socket || socket.readyState !== WebSocket.OPEN) {
+                    connect();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
